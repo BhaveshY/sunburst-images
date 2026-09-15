@@ -1,0 +1,8 @@
+.env
+.env.*
+profile.json
+output/
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db
