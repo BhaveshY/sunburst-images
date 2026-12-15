@@ -38,7 +38,8 @@ test('generation and edit bind project, save exact PNG, reject overwrites and do
       calls.push(url);
       assert.equal(init.headers['OpenAI-Project'],'proj_TEST');
       assert.equal(init.headers.Authorization,'Bearer sk-fakeTestValue');
-      if(url.endsWith('/models')) return new Response(JSON.stringify({data:[{id:'gpt-image-2.5-sunburst'}]}));
+      if(url.endsWith('/models')) return new Response(JSON.stringify({data:[{id:'gpt-image-2.5-sunburst'},{id:'gpt-image-2.6-sunburst'}]}));
+      assert.equal(init.body instanceof FormData ? init.body.get('model') : JSON.parse(init.body).model,'gpt-image-2.6-sunburst');
       if(url.endsWith('/edits')) {
         assert.ok(init.body instanceof FormData);
         assert.equal(init.body.get('size'),'2560x1440');
@@ -50,13 +51,15 @@ test('generation and edit bind project, save exact PNG, reject overwrites and do
     await main(['generate','--home',temp,'--prompt','test','--out',output]);
     assert.deepEqual(await fs.readFile(output),png);
     assert.equal(JSON.parse(await fs.readFile(output+'.json','utf8')).actualSize,'2560x1440');
+    assert.equal(JSON.parse(await fs.readFile(output+'.json','utf8')).model,'gpt-image-2.6-sunburst');
     const before=calls.length;
     await assert.rejects(main(['generate','--home',temp,'--prompt','test','--out',output]),/overwrite/);
     assert.equal(calls.length,before);
     await main(['edit','--home',temp,'--prompt','dusk','--image',output,'--out',path.join(temp,'edited.png')]);
     let paid=0;
-    globalThis.fetch=async(url)=>{
+    globalThis.fetch=async(url,init)=>{
       if(url.endsWith('/models')) return new Response(JSON.stringify({data:[{id:'gpt-image-2.5-sunburst'}]}));
+      assert.equal(JSON.parse(init.body).model,'gpt-image-2.5-sunburst');
       paid++;throw new Error('transport interrupted');
     };
     await assert.rejects(main(['generate','--home',temp,'--prompt','test','--out',path.join(temp,'failed.png')]),/No automatic retry/);

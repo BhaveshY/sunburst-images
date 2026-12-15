@@ -73,7 +73,7 @@ export async function main(argv) {
   }
   const profile = JSON.parse(await fs.readFile(path.join(home,'profile.json'),'utf8'));
   if (!/^proj_[A-Za-z0-9]+$/.test(profile.project || '')) throw new Error('Invalid profile project.');
-  const model = 'gpt-image-2.5-sunburst';
+  const models = ['gpt-image-2.6-sunburst', 'gpt-image-2.5-sunburst'];
   let payload;
   let output;
   if (args.command !== 'check') {
@@ -92,14 +92,16 @@ export async function main(argv) {
     for (const target of [output,output+'.json']) {
       try { await fs.access(target); throw new Error('Refusing to overwrite ' + target); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     }
-    payload = { model, prompt, size, quality, n: 1, output_format: 'png' };
-    if (args['dry-run']) { console.log(JSON.stringify({ project:profile.project, ...payload, output, inputs: args.image },null,2)); return; }
+    payload = { prompt, size, quality, n: 1, output_format: 'png' };
+    if (args['dry-run']) { console.log(JSON.stringify({ project:profile.project, model:models[0], ...payload, output, inputs: args.image },null,2)); return; }
   }
   const key = parseKey(await fs.readFile(path.join(home,'.env.local'),'utf8'));
   const headers = { Authorization: 'Bearer ' + key, 'OpenAI-Project': profile.project };
   const check = await request('models', headers);
-  if (!check.data.data?.some(m => m.id === model)) throw new Error('Sunburst is not listed for this key/project.');
+  const model = models.find(id => check.data.data?.some(m => m.id === id));
+  if (!model) throw new Error('Sunburst is not listed for this key/project.');
   if (args.command === 'check') { console.log(JSON.stringify({ authenticated:true, project:profile.project, modelAvailable:model })); return; }
+  payload.model = model;
   let body;
   if (args.command === 'edit') {
     body = new FormData();

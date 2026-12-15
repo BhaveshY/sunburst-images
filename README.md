@@ -1,6 +1,6 @@
 # Sunburst Images for Codex
 
-A portable Codex skill for generating and editing images through the OpenAI GPT Image 2.5 Sunburst API. Requires Node.js 22 or newer; no npm dependencies or shared server.
+A portable Codex skill for generating and editing images through the OpenAI GPT Image 2.6 Sunburst API. Requires Node.js 22 or newer; no npm dependencies or shared server.
 
 - Default: **2560 × 1440**, maximum quality, PNG.
 - Optional **3840 × 2160 (4K)** with `--4k`. Resolutions above 2560 × 1440 are experimental.
@@ -8,6 +8,8 @@ A portable Codex skill for generating and editing images through the OpenAI GPT 
 - Each user supplies their own project key. Existing outputs are never overwritten.
 - Every output includes a JSON record with prompt, dimensions, timing and usage.
 - No automatic retries of paid image requests.
+
+Generation and editing prefer `gpt-image-2.6-sunburst`. If the project lists only `gpt-image-2.5-sunburst`, the runner uses that version. The `check` command reports the selected model in `modelAvailable`. Offline dry runs show the preferred model without checking access.
 
 ## Install
 

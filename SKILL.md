@@ -1,9 +1,11 @@
 ---
 name: sunburst-images
-description: Generate and edit images through the OpenAI GPT Image 2.5 Sunburst API using the user's own project key. Use for explicit Sunburst API requests, including maximum-quality 2560x1440 output and opt-in experimental 4K.
+description: Generate and edit images through the OpenAI GPT Image 2.6 Sunburst API using the user's own project key. Use for explicit Sunburst API requests, including maximum-quality 2560x1440 output and opt-in experimental 4K.
 ---
 
 # Sunburst Images
+
+Check the selected model with `check`. The runner prefers Sunburst 2.6 and falls back to 2.5 only when 2.6 is absent from the project model list.
 
 Run the bundled `scripts/images.mjs` using Node 22 or later. Resolve its path relative to this SKILL.md. This runner is separate from the bundled system imagegen runner. Use it when the user chooses Sunburst API generation.
 
